@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-container" style="max-width:900px;">
+  <h1 class="page-title">My Orders</h1>
+  
+  {% if not orders %}
+    <div style="text-align:center;padding:4rem 0;">
+      <p style="color:var(--gray-500);margin-bottom:1.5rem;">You haven't placed any orders yet.</p>
+      <a href="/" class="btn-primary">Start Shopping</a>
+    </div>
+  {% else %}
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      {% for order in orders %}
+        <div class="card-panel" style="padding:1.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid #e5e7eb;padding-bottom:1rem;">
+            <div>
+              <div style="font-weight:600;font-size:1.1rem;">Order #{{ order.id }}</div>
+              <div style="color:var(--gray-500);font-size:0.85rem;">Placed on {{ order.created_at.strftime('%b %d, %Y') }}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge badge-green">{{ order.status }}</span>
+              <div style="font-weight:700;margin-top:0.3rem;">Total: ₹{{ "%.2f"|format(order.total) }}</div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1.5rem;">
+            <div style="font-size:0.9rem;font-weight:600;margin-bottom:0.5rem;">Items:</div>
+            <ul style="list-style:none;padding:0;margin:0;font-size:0.9rem;color:var(--gray-700);">
+              {% for item in order.items %}
+                <li style="margin-bottom:0.3rem;">• {{ item.name }} {% if item.size %}({{ item.size }}){% endif %} × {{ item.qty }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          
+          <div style="display:flex;justify-content:flex-end;align-items:center;gap:1rem;">
+            {% if order.status == 'Delivered' %}
+              {% if order.delivered_at and (now - order.delivered_at).total_seconds() < 259200 %}
+                <a href="/return/{{ order.id }}" class="btn-outline btn-sm">Return Items</a>
+              {% else %}
+                <span style="font-size:0.8rem;color:var(--gray-400);">Return window closed (3 days passed)</span>
+              {% endif %}
+            {% else %}
+              <span style="font-size:0.8rem;color:var(--gray-500);">Return available after delivery</span>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

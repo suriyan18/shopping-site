@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-orb1"></div>
+  <div class="hero-orb2"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">✦ New Collection 2026</div>
+    <h1>Curated for <span class="gradient-text">You</span></h1>
+    <p>Discover handpicked sarees, kurtis & lehengas — premium Indian fashion with transparent pricing.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-hero">🛍️ Start Shopping</a>
+      <a href="/signup" class="btn-hero-outline">Create Account →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat-item">
+        <div class="hero-stat-value">{{ products|length }}+</div>
+        <div class="hero-stat-label">Products</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-value">100%</div>
+        <div class="hero-stat-label">Authentic</div>
+      </div>
+      <div class="hero-stat-item">
+        <div class="hero-stat-value">Fast</div>
+        <div class="hero-stat-label">Delivery</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-divider"></div>
+
+<!-- Products Grid -->
+<div class="section" id="products">
+  <div class="section-header">
+    <h2>Featured Products</h2>
+    <p>Handpicked essentials for modern Indian living</p>
+  </div>
+
+  {% if products %}
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card">
+      <div class="product-card-img-wrap">
+        {% if product.image %}
+          <img src="{% if product.image.startswith('http') %}{{ product.image }}{% else %}{{ url_for('static', filename='uploads/' + product.image) }}{% endif %}"
+               alt="{{ product.name }}" loading="lazy">
+        {% else %}
+          <div class="product-card-img-placeholder">
+            <span style="font-size:2rem;">👗</span>
+            <span>No image</span>
+          </div>
+        {% endif %}
+        <span class="product-cat-tag cat-{{ product.category|lower|replace(' ','') }}">{{ product.category }}</span>
+      </div>
+      <div class="product-card-body">
+        <h3>{{ product.name }}</h3>
+        {% if product.description %}
+          <p>{{ product.description[:90] }}{% if product.description|length > 90 %}…{% endif %}</p>
+        {% endif %}
+        <div class="product-card-footer">
+          <div style="display:flex;flex-direction:column;gap:0.2rem;">
+            <span class="price">₹{{ "%.0f"|format(product.price) }}</span>
+            <span class="stock-status-{{ 'in' if product.stock > 0 else 'out' }}">
+              {% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of stock{% endif %}
+            </span>
+          </div>
+          <form method="POST" action="/cart/add/{{ product.id }}" style="margin:0;display:flex;gap:0.5rem;align-items:center;">
+            {% if product.sizes %}
+              <select name="size" required>
+                <option value="">Size…</option>
+                {% for size in product.sizes.split(',') %}
+                  <option value="{{ size.strip() }}">{{ size.strip() }}</option>
+                {% endfor %}
+              </select>
+            {% endif %}
+            {% if product.stock > 0 %}
+              <button type="submit" class="btn-add">🛒 Add</button>
+            {% else %}
+              <button type="button" class="btn-outline btn-sm" style="opacity:0.45;cursor:not-allowed;" disabled>Out of Stock</button>
+            {% endif %}
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🛍️</div>
+      <h3>No products yet</h3>
+      <p>Check back soon or add products from the admin panel.</p>
+      <a href="/admin/login" class="btn-primary">Admin Panel</a>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

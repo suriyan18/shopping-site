@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-container" style="max-width:600px;">
+  <div class="return-card">
+    <h2 class="page-title" style="font-size:1.5rem;margin-bottom:0.5rem;">Return Product</h2>
+    <p style="color:var(--gray-500);margin-bottom:1.5rem;font-size:0.9rem;">
+      Tell us what went wrong and we'll take care of it.
+    </p>
+
+    <form method="POST">
+      {% if order and order.items %}
+        <div class="form-group">
+          <label for="product_name">Select Product</label>
+          <select id="product_name" name="product_name" class="form-control">
+            {% for item in order.items %}
+              <option value="{{ item.name }}">{{ item.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <input type="hidden" name="product_name" value="Unknown Product">
+      {% endif %}
+
+      <div class="form-group">
+        <label for="reason">Reason for Return</label>
+        <textarea id="reason" name="reason" class="form-control" rows="4"
+                  placeholder="e.g. Product is damaged / does not fit / not as described…" required></textarea>
+        <div style="font-size:0.78rem;color:var(--gray-400);margin-top:0.4rem;">
+          We automatically categorize returns based on your reason.
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+        <button type="submit" class="btn-danger">Submit Return</button>
+        <a href="/" class="btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

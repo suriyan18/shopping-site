@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Returns – Botique shop Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">Botique shop <span>Admin</span></div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="sidebar-link">⊞ Dashboard</a>
+      <a href="/admin/products" class="sidebar-link">📦 Products</a>
+      <a href="/admin/orders" class="sidebar-link">🛍️ Orders</a>
+      <a href="/admin/returns" class="sidebar-link active">🔄 Returns</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/admin/logout" class="sidebar-link" style="color:var(--red);">→ Logout</a>
+    </div>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-topbar">
+      <h1>Admin Dashboard</h1>
+    </div>
+    <div class="admin-main">
+      <div class="admin-page-title">Returns Management</div>
+
+      <!-- Category Summary Cards -->
+      {% if category_counts %}
+      <div class="return-summary">
+        {% for cat, count in category_counts.items() %}
+        <div class="return-cat-card">
+          <div class="cat-label">
+            {% if 'Damaged' in cat %}🏷️{% elif 'Size' in cat %}📏{% elif 'Preference' in cat %}❤️{% else %}📋{% endif %}
+            {{ cat }}
+          </div>
+          <div class="cat-count">{{ count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="admin-table-card">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Return ID</th>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Reason</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in returns %}
+            <tr>
+              <td style="font-family:monospace;color:var(--gray-500);">{{ r.id }}</td>
+              <td>{{ r.created_at.strftime('%b %d, %Y, %I:%M %p') }}</td>
+              <td style="font-weight:600;">{{ r.product_name }}</td>
+              <td style="color:var(--gray-500);">{{ r.reason[:50] }}{% if r.reason|length > 50 %}…{% endif %}</td>
+              <td>
+                {% if r.status == 'Pending' %}
+                  <span class="badge badge-yellow">{{ r.status }}</span>
+                {% elif r.status == 'Approved' %}
+                  <span class="badge badge-green">{{ r.status }}</span>
+                {% elif r.status == 'Rejected' %}
+                  <span class="badge badge-red">{{ r.status }}</span>
+                {% else %}
+                  <span class="badge badge-gray">{{ r.status }}</span>
+                {% endif %}
+              </td>
+              <td style="white-space:nowrap;">
+                {% if r.status == 'Pending' %}
+                <form action="/admin/return/update/{{r.id}}/Approved" method="POST" style="display:inline;">
+                  <button class="btn-primary" style="padding:0.25rem 0.5rem;font-size:0.8rem;background:var(--green);border:none;border-radius:4px;color:white;cursor:pointer;">Approve</button>
+                </form>
+                <form action="/admin/return/update/{{r.id}}/Rejected" method="POST" style="display:inline;">
+                  <button class="btn-primary" style="padding:0.25rem 0.5rem;font-size:0.8rem;background:var(--red);border:none;border-radius:4px;color:white;cursor:pointer;">Reject</button>
+                </form>
+                {% else %}
+                <span style="color:var(--gray-400);font-size:0.85rem;">Processed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" style="text-align:center;color:var(--gray-400);padding:2rem;">No returns yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+

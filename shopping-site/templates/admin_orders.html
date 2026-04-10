@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders – Botique shop Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">Botique shop <span>Admin</span></div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="sidebar-link">⊞ Dashboard</a>
+      <a href="/admin/products" class="sidebar-link">📦 Products</a>
+      <a href="/admin/orders" class="sidebar-link active">🛍️ Orders</a>
+      <a href="/admin/returns" class="sidebar-link">🔄 Returns</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/admin/logout" class="sidebar-link" style="color:var(--red);">→ Logout</a>
+    </div>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-topbar">
+      <h1>Admin Dashboard</h1>
+    </div>
+    <div class="admin-main">
+      <div class="admin-table-card">
+        <div class="table-header">
+          <h2>Orders Management</h2>
+        </div>
+
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Shipping Details</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td style="font-family:monospace;color:var(--gray-500);">{{ order.id }}</td>
+              <td>{{ order.created_at.strftime('%b %d, %Y, %I:%M %p') }}</td>
+              <td style="max-width:220px;">{{ order.items_summary }}</td>
+               <td style="max-width:250px;font-size:0.85rem;color:var(--gray-600);">
+                 <strong>Phone:</strong> {{ order.phone_number }}<br>
+                 <strong>Address:</strong> {{ order.address }}
+               </td>
+               <td style="font-weight:700;">₹{{ "%.2f"|format(order.total) }}</td>
+               <td>
+                 <span class="badge {% if order.status == 'Delivered' %}badge-green{% elif order.status == 'Confirmed' %}badge-yellow{% else %}badge-blue{% endif %}">
+                   {{ order.status }}
+                 </span>
+                 {% if order.delivered_at %}
+                   <div style="font-size:0.7rem;color:var(--gray-400);margin-top:0.2rem;">
+                     Delivered: {{ order.delivered_at.strftime('%b %d') }}
+                   </div>
+                 {% endif %}
+               </td>
+               <td><span class="badge badge-green">{{ order.payment_status }}</span></td>
+               <td>
+                 {% if order.status != 'Delivered' %}
+                   <form method="POST" action="/admin/order/update/{{ order.id }}/Delivered" style="margin:0;">
+                     <button type="submit" class="btn-primary btn-sm" style="background:var(--green);">Deliver</button>
+                   </form>
+                 {% else %}
+                   <span style="color:var(--gray-400);font-size:0.8rem;">Completed</span>
+                 {% endif %}
+               </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" style="text-align:center;color:var(--gray-400);padding:2rem;">No orders yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product – Botique shop Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">Botique shop <span>Admin</span></div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="sidebar-link">⊞ Dashboard</a>
+      <a href="/admin/products" class="sidebar-link active">📦 Products</a>
+      <a href="/admin/orders" class="sidebar-link">🛍️ Orders</a>
+      <a href="/admin/returns" class="sidebar-link">🔄 Returns</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/admin/logout" class="sidebar-link" style="color:var(--red);">→ Logout</a>
+    </div>
+  </aside>
+
+  <div class="admin-content">
+    <div class="admin-topbar">
+      <h1>Admin Dashboard</h1>
+    </div>
+    <div class="admin-main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}" style="margin-bottom:1.5rem;">
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      <div class="admin-page-title">Add Product</div>
+
+      <div class="admin-form-card">
+        <form method="POST" enctype="multipart/form-data" id="addProductForm">
+          <div class="form-group">
+            <label for="name">Product Name</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Sony WH-1000XM5" required>
+          </div>
+
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" class="form-control" rows="3"
+                      placeholder="Short product description…"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price (INR)</label>
+            <input type="number" id="price" name="price" class="form-control" placeholder="0.00"
+                   step="0.01" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="sizes">Available Sizes</label>
+            <input type="text" id="sizes" name="sizes" class="form-control" placeholder="e.g. S, M, L, XL (Comma separated, optional)">
+          </div>
+
+          <div class="form-group">
+            <label for="stock">Stock Quantity</label>
+            <input type="number" id="stock" name="stock" class="form-control" placeholder="10" value="10" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="image">Product Image</label>
+            <input type="file" id="image" name="image" class="form-control" accept="image/*" required onchange="previewImage(this)">
+            <small style="color:var(--gray-500);margin-top:0.4rem;display:block;line-height:1.4;">
+              <strong>Recommended:</strong> At least 800px width <br>
+              <strong>Allowed Formats:</strong> JPG, PNG, WebP
+            </small>
+            <div id="image-preview-container" style="margin-top:1rem; display:none;">
+              <p style="font-size:0.75rem; color:var(--gray-500); margin-bottom:0.4rem;">Preview:</p>
+              <img id="image-preview" src="#" alt="Preview" style="max-width:150px; border-radius:8px; border:1px solid var(--gray-200);">
+            </div>
+          </div>
+
+          <script>
+            function previewImage(input) {
+              const preview = document.getElementById('image-preview');
+              const container = document.getElementById('image-preview-container');
+              if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                  preview.src = e.target.result;
+                  container.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+              }
+            }
+
+            document.getElementById('addProductForm').addEventListener('submit', function(e) {
+              const fileInput = document.getElementById('image');
+              if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const img = new Image();
+                img.src = URL.createObjectURL(file);
+                
+                // We need to wait for the image to load to get dimensions
+                e.preventDefault(); // Stop submission to check
+                
+                img.onload = function() {
+                  const width = this.width;
+                  const height = this.height;
+                  
+                  if (width < 800) {
+                    alert('Error: Image is too small. Minimum width is 800px. Your image is ' + width + 'px wide.');
+                    return;
+                  }
+                  
+                  // If all good, submit the form manually
+                  document.getElementById('addProductForm').submit();
+                };
+                
+                img.onerror = function() {
+                  alert('Error: Could not read image file. Please upload a valid JPG, PNG, or WebP.');
+                };
+              }
+            });
+          </script>
+
+          <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+            <button type="submit" class="btn-primary">Add Product</button>
+            <a href="/admin/products" class="btn-outline">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
+

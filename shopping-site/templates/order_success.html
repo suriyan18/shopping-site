@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="success-page">
+  <div class="success-card">
+    <div class="success-icon">🎉</div>
+    <h2>Order Confirmed!</h2>
+    <p>Thank you for your purchase.</p>
+    <p>Your order has been placed and is being processed.</p>
+    {% if order_id %}
+      <div class="order-id-badge">Order #{{ order_id }}</div>
+    {% endif %}
+    <div style="margin-top:1.5rem;display:flex;gap:0.75rem;justify-content:center;">
+      <a href="/" class="btn-primary">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
